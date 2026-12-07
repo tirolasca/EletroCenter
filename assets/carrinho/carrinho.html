@@ -44,10 +44,35 @@
 </footer>
 
 <script>
+function sanitizeImageUrl(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return '';
+    try {
+        const parsed = new URL(raw, window.location.origin);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.href;
+        }
+    } catch (e) {}
+    return '';
+}
+
+function sanitizeCartItem(item) {
+    const safePrice = Number.parseFloat(item && item.price);
+    const safeQuantity = Number.parseInt(item && item.quantity, 10);
+    return {
+        id: String((item && item.id) || '').trim(),
+        name: String((item && item.name) || '').trim(),
+        price: Number.isFinite(safePrice) ? safePrice : 0,
+        image: sanitizeImageUrl(item && item.image),
+        quantity: Number.isFinite(safeQuantity) && safeQuantity > 0 ? safeQuantity : 1
+    };
+}
+
 function loadCartItems() {
     const cartItemsContainer = document.getElementById('cart-items');
     const cartTotal = document.getElementById('cart-total');
     let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart = cart.map(sanitizeCartItem);
     let totalPrice = 0;
 
     cartItemsContainer.innerHTML = '';
