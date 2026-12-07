@@ -58,6 +58,30 @@
     </footer>
 
     <script>
+        function sanitizeText(value) {
+            return String(value || '').trim();
+        }
+
+        function sanitizePrice(value) {
+            const parsed = parseFloat(value);
+            return Number.isFinite(parsed) ? parsed : 0;
+        }
+
+        function sanitizeImageUrl(value) {
+            const raw = String(value || '').trim();
+            if (!raw) return '';
+            if (raw.startsWith('/') && !raw.includes('\\') && !raw.includes('"') && !raw.includes("'") && !raw.includes('<') && !raw.includes('>')) {
+                return raw;
+            }
+            try {
+                const url = new URL(raw, window.location.origin);
+                if (url.protocol === 'http:' || url.protocol === 'https:') {
+                    return url.href;
+                }
+            } catch (e) {}
+            return '';
+        }
+
         // Função para adicionar produto ao localStorage
         function addToCart(product) {
             let cart = JSON.parse(localStorage.getItem('cart')) || [];
@@ -79,10 +103,10 @@
 
             const productElement = document.querySelector('.produto');
             const product = {
-                id: productElement.getAttribute('data-id'),
-                name: productElement.getAttribute('data-name'),
-                price: parseFloat(productElement.getAttribute('data-price')),
-                image: productElement.getAttribute('data-image'),
+                id: sanitizeText(productElement.getAttribute('data-id')),
+                name: sanitizeText(productElement.getAttribute('data-name')),
+                price: sanitizePrice(productElement.getAttribute('data-price')),
+                image: sanitizeImageUrl(productElement.getAttribute('data-image')),
                 quantity: 1
             };
 
