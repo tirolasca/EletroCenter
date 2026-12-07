@@ -106,6 +106,37 @@
     </footer>
 
     <script>
+      function sanitizeText(value) {
+        return String(value || "").trim();
+      }
+
+      function sanitizePrice(value) {
+        const parsed = Number.parseFloat(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+      }
+
+      function sanitizeImageUrl(value) {
+        const raw = sanitizeText(value);
+        if (!raw) return "";
+        try {
+          const parsed = new URL(raw, window.location.origin);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return parsed.href;
+          }
+        } catch (e) {}
+        return "";
+      }
+
+      function sanitizeProductFromElement(productElement) {
+        return {
+          id: sanitizeText(productElement.getAttribute("data-id")),
+          name: sanitizeText(productElement.getAttribute("data-name")),
+          price: sanitizePrice(productElement.getAttribute("data-price")),
+          image: sanitizeImageUrl(productElement.getAttribute("data-image")),
+          quantity: 1,
+        };
+      }
+
       // Função para adicionar produto ao localStorage
       function addToCart(product) {
         let cart = JSON.parse(localStorage.getItem("cart")) || [];
@@ -121,13 +152,7 @@
           event.preventDefault();
 
           const productElement = document.querySelector(".produto");
-          const product = {
-            id: productElement.getAttribute("data-id"),
-            name: productElement.getAttribute("data-name"),
-            price: productElement.getAttribute("data-price"),
-            image: productElement.getAttribute("data-image"),
-            quantity: 1,
-          };
+          const product = sanitizeProductFromElement(productElement);
 
           addToCart(product);
         });
@@ -178,12 +203,7 @@
         .querySelector(".heart-icon")
         .addEventListener("click", function () {
           const productElement = document.querySelector(".produto");
-          const product = {
-            id: productElement.getAttribute("data-id"),
-            name: productElement.getAttribute("data-name"),
-            price: parseFloat(productElement.getAttribute("data-price")),
-            image: productElement.getAttribute("data-image"),
-          };
+          const product = sanitizeProductFromElement(productElement);
 
           addToFavorites(product);
         });
