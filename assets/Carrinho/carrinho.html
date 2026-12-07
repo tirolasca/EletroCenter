@@ -87,7 +87,21 @@
           cartItemDiv.classList.add("cart-item");
 
           const imgElement = document.createElement("img");
-          imgElement.src = item.image;
+          const imageValue = String(item.image || "").trim();
+          if (imageValue.startsWith("/")) {
+            imgElement.src = imageValue;
+          } else {
+            try {
+              const imageUrl = new URL(imageValue, window.location.origin);
+              if (imageUrl.protocol === "http:" || imageUrl.protocol === "https:") {
+                imgElement.src = imageUrl.href;
+              } else {
+                imgElement.src = "";
+              }
+            } catch (e) {
+              imgElement.src = "";
+            }
+          }
           imgElement.alt = item.name;
 
           const detailsDiv = document.createElement("div");
@@ -132,7 +146,7 @@
           // Botão de remover item
           const removeButton = document.createElement("span");
           removeButton.classList.add("remove-item");
-          removeButton.innerHTML = "🗑️ Remover";
+          removeButton.textContent = "🗑️ Remover";
           removeButton.onclick = () => removeCartItem(index);
 
           detailsDiv.appendChild(nameElement);
