@@ -111,6 +111,36 @@
 
 
 <script>
+    function sanitizeText(value) {
+        return String(value || '').trim();
+    }
+
+    function sanitizePrice(value) {
+        const parsed = Number.parseFloat(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function sanitizeImageUrl(value) {
+        const raw = sanitizeText(value);
+        if (!raw) return '';
+        try {
+            const parsed = new URL(raw, window.location.origin);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (e) {}
+        return '';
+    }
+
+    function sanitizeProductFromElement(productElement) {
+        return {
+            id: sanitizeText(productElement.getAttribute('data-id')),
+            name: sanitizeText(productElement.getAttribute('data-name')),
+            price: sanitizePrice(productElement.getAttribute('data-price')),
+            image: sanitizeImageUrl(productElement.getAttribute('data-image'))
+        };
+    }
+
     // Função para adicionar produtos aos favoritos
     function addToFavorites(product) {
         let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
@@ -128,12 +158,7 @@
     // Captura os detalhes do produto ao clicar no ícone de coração
     document.querySelector('.heart-icon').addEventListener('click', function() {
         const productElement = document.querySelector('.produto');
-        const product = {
-            id: productElement.getAttribute('data-id'),
-            name: productElement.getAttribute('data-name'),
-            price: parseFloat(productElement.getAttribute('data-price')),
-            image: productElement.getAttribute('data-image')
-        };
+        const product = sanitizeProductFromElement(productElement);
 
         addToFavorites(product);
     });
