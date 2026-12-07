@@ -114,6 +114,16 @@
         document.addEventListener("DOMContentLoaded", loadUserInfo);
         document.getElementById("edit-button").addEventListener("click", toggleEditMode);
 
+        function safeImageUrl(url) {
+            try {
+                const parsed = new URL(String(url || ''), window.location.origin);
+                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                    return parsed.href;
+                }
+            } catch (e) {}
+            return '';
+        }
+
         // Função para carregar favoritos do localStorage e exibi-los no perfil
         function loadFavorites() {
             const favoritesList = document.getElementById('favorites-list');
@@ -126,7 +136,7 @@
                     const listItem = document.createElement('li');
 
                     const image = document.createElement('img');
-                    image.src = item.image;
+                    image.src = safeImageUrl(item.image);
                     image.alt = item.name;
                     image.style.width = '50px';
                     image.style.height = 'auto';
@@ -146,7 +156,9 @@
                     favoritesList.appendChild(listItem);
                 });
             } else {
-                favoritesList.innerHTML = '<p>Nenhum item nos favoritos.</p>';
+                const emptyMessage = document.createElement('p');
+                emptyMessage.textContent = 'Nenhum item nos favoritos.';
+                favoritesList.appendChild(emptyMessage);
             }
         }
 
