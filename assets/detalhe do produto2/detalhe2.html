@@ -111,17 +111,39 @@
 
 
 <script>
+    function sanitizeFavoriteProduct(product) {
+        const safeId = String(product.id ?? '').trim();
+        const safeName = String(product.name ?? '').trim();
+        const safePrice = Number.isFinite(Number(product.price)) ? Number(product.price) : 0;
+
+        let safeImage = '';
+        try {
+            const parsed = new URL(String(product.image ?? ''), window.location.origin);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                safeImage = parsed.href;
+            }
+        } catch (e) {}
+
+        return {
+            id: safeId,
+            name: safeName,
+            price: safePrice,
+            image: safeImage
+        };
+    }
+
     // Função para adicionar produtos aos favoritos
     function addToFavorites(product) {
         let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
-        const isAlreadyFavorite = favorites.some(item => item.id === product.id);
+        const safeProduct = sanitizeFavoriteProduct(product);
+        const isAlreadyFavorite = favorites.some(item => item.id === safeProduct.id);
 
         if (!isAlreadyFavorite) {
-            favorites.push(product);
+            favorites.push(safeProduct);
             localStorage.setItem('favorites', JSON.stringify(favorites));
-            alert(product.name + ' foi adicionado aos favoritos.');
+            alert(safeProduct.name + ' foi adicionado aos favoritos.');
         } else {
-            alert(product.name + ' já está nos favoritos.');
+            alert(safeProduct.name + ' já está nos favoritos.');
         }
     }
 
